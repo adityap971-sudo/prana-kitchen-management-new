@@ -83,8 +83,24 @@ function openStockMovementModal(itemId,storageId,type,items,storages){
  $('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modalBackdrop').onclick=e=>{if(e.target.id==='modalBackdrop')closeModal()};
  $('stockMovementForm').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());d.quantity=Number(d.quantity);d.unit_cost=Number(d.unit_cost||0);try{const {error}=await db.from('inventory_movements').insert({item_id:itemId,storage_id:storageId,movement_type:type,...d,created_by:currentUser.id});if(error)throw error;closeModal();renderInventory()}catch(err){alert('Transaksi gagal: '+err.message)}}
 }
+
 async function openStockCard(itemId,storageId,items,storages){
- const item=items.find(x=>x.id===itemId),storage=storages.find(x=>x.id===storageId);if(!item||!storage)return;
+  console.log('Stock Card clicked:', {itemId, storageId});
+
+  const item = items.find(x => String(x.id) === String(itemId));
+  const storage = storages.find(x => String(x.id) === String(storageId));
+
+  if (!item || !storage) {
+    console.error('Stock Card: item/storage tidak ditemukan', {
+      itemId,
+      storageId,
+      itemFound: !!item,
+      storageFound: !!storage
+    });
+    alert('Stock Card gagal dibuka: bahan atau lokasi penyimpanan tidak ditemukan.');
+    return;
+  }
+
  const {data,error}=await db.from('inventory_movements').select('*').eq('item_id',itemId).eq('storage_id',storageId).order('created_at',{ascending:false}).limit(200);if(error){alert('Gagal memuat Stock Card: '+error.message);return}
  const {data:balanceRows}=await db.from('inventory_balances').select('qty_on_hand,minimum_qty').eq('item_id',itemId).eq('storage_id',storageId).limit(1);const b=balanceRows?.[0]||{qty_on_hand:0,minimum_qty:0};
  $('modalRoot').innerHTML=`<div class="modal-backdrop" id="modalBackdrop"><div class="modal" style="max-width:850px"><div class="modal-head"><h2>Stock Card • ${esc(item.name)}</h2><button class="secondary small" id="closeModal">✕</button></div><p class="muted">${esc(storage.name)} • Current balance: <b>${Number(b.qty_on_hand).toLocaleString('id-ID')} ${esc(item.unit)}</b> • Minimum: ${Number(b.minimum_qty).toLocaleString('id-ID')} ${esc(item.unit)}</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Qty</th><th>Unit cost</th><th>Reference</th><th>Reason</th></tr></thead><tbody>${(data||[]).map(m=>`<tr><td>${new Date(m.created_at).toLocaleString('id-ID')}</td><td>${esc(m.movement_type)}</td><td>${Number(m.quantity).toLocaleString('id-ID')} ${esc(item.unit)}</td><td>${money(m.unit_cost)}</td><td>${esc(m.reference_no)}</td><td>${esc(m.reason)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transaksi.</td></tr>'}</tbody></table></div><div class="form-actions"><button type="button" class="secondary" id="cancelModal">Tutup</button></div></div></div>`;
