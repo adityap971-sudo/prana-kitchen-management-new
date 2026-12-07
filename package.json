@@ -1,7 +1,7 @@
 {
   "name": "prana-kitchen-management",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -9,9 +9,9 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.0"
+    "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
-    "vite": "^7.1.7"
+    "vite": "7.1.7"
   }
 }
