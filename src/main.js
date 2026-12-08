@@ -125,7 +125,7 @@ async function renderInventory(target){
  h+='</tbody></table></div><p class="table-foot">Data terhubung ke inventory_items, inventory_balances, inventory_storages, dan inventory_movements.</p>';target.innerHTML=h;
  $('#inv-add').addEventListener('click',()=>inventoryEditor(null,categories,storages,suppliers));
  $('#inv-refresh').addEventListener('click',renderPage);
- $('#inv-search').addEventListener('input',e=>{state.search=e.target.value;renderInventory(target);});
+ $('#inv-search').addEventListener('input',e=>{state.search=e.target.value;renderInventory(target).then(()=>{const input=$('#inv-search');if(input){input.focus();input.setSelectionRange(state.search.length,state.search.length);}});});
  $('#inv-export').addEventListener('click',()=>{const a=[['name','category','unit','storage','qty','minimum','unit_cost','supplier']];items.forEach(i=>balances.filter(b=>b.item_id===i.id).forEach(b=>a.push([i.name,i.category,i.unit,sm[b.storage_id]||'',b.qty_on_hand,b.minimum_qty,i.unit_cost,i.supplier])));downloadCsv(a,'prana-inventory-'+today()+'.csv');});
  target.querySelectorAll('[data-inv-edit]').forEach(b=>b.addEventListener('click',()=>inventoryEditor(items.find(i=>i.id===b.dataset.invEdit),categories,storages,suppliers)));
  target.querySelectorAll('[data-inv-move]').forEach(b=>b.addEventListener('click',()=>inventoryMovement(items.find(i=>i.id===b.dataset.invMove),storages)));
