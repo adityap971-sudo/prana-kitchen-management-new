@@ -75,7 +75,7 @@ function login(){
   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
   if(error){authNotice(error.message,'error');b.disabled=false;b.textContent='Buat akun staff';return;}
   if(data.session){authNotice('Akun berhasil dibuat. Membuka dashboard...','success');}
-  else{authNotice('Permintaan pembuatan akun berhasil. Periksa email untuk verifikasi sebelum login. Jika email tidak masuk, periksa folder Spam.','success');show('login');}
+  else{show('login');authNotice('Permintaan pembuatan akun berhasil. Periksa email untuk verifikasi sebelum login. Jika email tidak masuk, periksa folder Spam.','success');}
   b.disabled=false;b.textContent='Buat akun staff';e.currentTarget.reset();
  });
  $('#forgot').addEventListener('click',async()=>{
