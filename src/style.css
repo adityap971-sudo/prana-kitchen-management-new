@@ -9,3 +9,12 @@
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.25s;width:260px}.sidebar.open{transform:translateX(0);box-shadow:15px 0 45px #0003}.main-area{margin-left:0;width:100%}.topbar{height:70px;padding:0 17px;gap:12px}.mobile-menu{display:block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;color:#345847}.topbar>div:nth-child(2){margin-right:auto}.topbar h2{font-size:15px}.topbar .eyebrow{font-size:8px}.today-chip{display:none}.page-content{padding:23px 16px 40px}.welcome-row,.module-intro{align-items:flex-start;flex-direction:column}.welcome-row h1,.module-intro h1{font-size:21px}.status-pill{align-self:flex-start}.stats-grid{gap:9px;margin:20px 0 27px}.stat-card{padding:13px}.stat-card>strong{font-size:20px}.stat-card>small{font-size:9px}.module-grid{grid-template-columns:repeat(2,1fr);gap:9px}.module-card{padding:13px;min-height:140px}.toolbar{flex-direction:column}.search-box{min-width:0}.toolbar-actions{justify-content:flex-end}.field-grid{grid-template-columns:1fr}.auth-card,.setup-card{padding:27px 23px}.auth-card h1,.setup-card h1{font-size:23px}.modal-backdrop{padding:10px}.modal-head,.editor-form{padding:18px}.module-intro>.btn{width:100%}}
 
 .low-stock{color:#a24c3c;font-style:normal;font-weight:800;font-size:9px}.field-hint{font-size:10px;color:#87958c;font-weight:400}.editor-form select{min-height:42px;cursor:pointer}.editor-form select:focus{border-color:#5e8d79;box-shadow:0 0 0 3px #dcebe1}
+
+[hidden]{display:none!important}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;background:#f0f4f1;border-radius:11px;margin-top:23px}
+.auth-switch button{border:0;background:transparent;border-radius:8px;padding:10px;color:#718078;font-size:11px;font-weight:700}
+.auth-switch button.active{background:#fff;color:#1c4939;box-shadow:0 2px 7px #173c3212}
+.auth-message{display:none;margin-top:14px;padding:11px 13px;border-radius:9px;font-size:11px;line-height:1.5}
+.auth-message.show{display:block;background:#eef5ef;color:#315e45}
+.auth-message.error{background:#fff0ed;color:#97483f}
+.auth-hint{font-size:10px;line-height:1.5;color:#74847a;background:#f5f8f5;padding:10px;border-radius:8px;margin:0}
