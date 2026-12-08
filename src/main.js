@@ -19,7 +19,7 @@ const MODULES = [
 ].map(([id,label,icon,description])=>({id,label,icon,description}));
 
 const FIELDS = {
- inventory:[['category','Kategori'],['unit','Satuan'],['quantity','Jumlah stok','number'],['minimum_stock','Minimum stok','number'],['unit_cost','Harga per satuan (Rp)','number'],['storage','Lokasi penyimpanan'],['supplier','Supplier'],['notes','Catatan','textarea']],
+ inventory:[['category','Kategori'],['unit','Satuan'],['quantity','Jumlah stok','number'],['minimum_stock','Minimum stok','number'],['unit_cost','Harga per satuan (Rp)','number'],['storage','Lokasi penyimpanan','select:Chiller,Dry Storage,Freezer,Main Kitchen'],['supplier','Supplier','select:Budi Darma'],['notes','Catatan','textarea']],
  recipes:[['category','Kategori menu'],['yield','Yield / porsi','number'],['selling_price','Harga jual (Rp)','number'],['ingredient_cost','Total HPP (Rp)','number'],['target_food_cost','Target food cost (%)','number'],['ingredients','Bahan dan takaran','textarea'],['instructions','Metode pembuatan','textarea']],
  suppliers:[['contact_person','Nama kontak'],['phone','Nomor telepon','tel'],['whatsapp','WhatsApp','tel'],['address','Alamat','textarea'],['category','Kategori bahan'],['notes','Catatan','textarea']],
  purchasing:[['supplier','Supplier'],['items','Daftar barang dan jumlah','textarea'],['total','Total pembelian (Rp)','number'],['order_date','Tanggal order','date'],['delivery_date','Tanggal diterima','date'],['status','Status','select:Draft,Requested,Approved,Ordered,Received,Cancelled'],['notes','Catatan','textarea']],
