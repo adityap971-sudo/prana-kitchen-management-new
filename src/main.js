@@ -19,7 +19,7 @@ const MODULES = [
 ].map(([id,label,icon,description])=>({id,label,icon,description}));
 
 const FIELDS = {
- inventory:[['category','Kategori'],['unit','Satuan'],['quantity','Jumlah stok','number'],['minimum_stock','Minimum stok','number'],['unit_cost','Harga per satuan (Rp)','number'],['storage','Lokasi penyimpanan','select:Chiller,Dry Storage,Freezer,Main Kitchen'],['supplier','Supplier','select:Budi Darma'],['notes','Catatan','textarea']],
+ inventory:[['category','Kategori'],['unit','Satuan'],['quantity','Jumlah stok','number'],['minimum_stock','Minimum stok','number'],['unit_cost','Harga per satuan (Rp)','number'],['storage','Lokasi penyimpanan','select:Chiller,Dry Storage,Freezer,Main Kitchen'],['supplier','Supplier'],['notes','Catatan','textarea']],
  recipes:[['category','Kategori menu'],['yield','Yield / porsi','number'],['selling_price','Harga jual (Rp)','number'],['ingredient_cost','Total HPP (Rp)','number'],['target_food_cost','Target food cost (%)','number'],['ingredients','Bahan dan takaran','textarea'],['instructions','Metode pembuatan','textarea']],
  suppliers:[['contact_person','Nama kontak'],['phone','Nomor telepon','tel'],['whatsapp','WhatsApp','tel'],['address','Alamat','textarea'],['category','Kategori bahan'],['notes','Catatan','textarea']],
  purchasing:[['supplier','Supplier'],['items','Daftar barang dan jumlah','textarea'],['total','Total pembelian (Rp)','number'],['order_date','Tanggal order','date'],['delivery_date','Tanggal diterima','date'],['status','Status','select:Draft,Requested,Approved,Ordered,Received,Cancelled'],['notes','Catatan','textarea']],
@@ -131,7 +131,7 @@ function editor(record=null){
  const fieldHtml=fields.map(([key,label,type='text'])=>{
   const val=d[key]??(type==='date'?today():'');
   if(type==='textarea')return `<label class="wide">${label}<textarea name="${key}" rows="3">${esc(val)}</textarea></label>`;
-  if(type.startsWith('select:'))return `<label>${label}<select name="${key}">${type.slice(7).split(',').map(v=>`<option ${val===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+  if(type.startsWith('select:'))return `<label>${label}<select name="${key}" class="choice-select"><option value="" disabled ${val?'':'selected'}>Pilih ${esc(label.toLowerCase())}</option>${type.slice(7).split(',').map(v=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
   return `<label>${label}<input name="${key}" type="${type}" value="${esc(val)}" ${type==='number'?'step="any"':''}></label>`;
  }).join('');
  $('#modal-root').innerHTML=`<div class="modal-backdrop" id="backdrop"><section class="modal-card"><div class="modal-head"><div><p class="eyebrow">${record?'UPDATE RECORD':'NEW RECORD'}</p><h3>${record?'Edit':'Tambah'} ${esc(info(state.active).label)}</h3></div><button class="icon-btn" id="close">×</button></div><form id="record-form" class="editor-form"><label class="wide">Nama / Judul<input name="title" value="${esc(record?.title||'')}" required maxlength="160" placeholder="Masukkan nama atau judul data"></label><div class="field-grid">${fieldHtml}</div><div class="modal-actions"><button type="button" class="btn btn-outline" id="cancel">Batal</button><button class="btn btn-primary" type="submit">Simpan data</button></div></form></section></div>`;
