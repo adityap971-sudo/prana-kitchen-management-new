@@ -49,19 +49,51 @@ function toast(msg,type='info'){
 }
 function loading(msg='Memuat data...'){return `<div class="loading"><span class="spinner"></span>${esc(msg)}</div>`;}
 
+function authNotice(message,type='info'){
+ const el=$('#auth-message');if(!el)return;el.textContent=message;el.className='auth-message show '+type;
+}
 function login(){
- app.innerHTML=`<main class="auth-shell"><section class="auth-card"><div class="brand-mark">P</div><p class="eyebrow">PRANA KITCHEN</p><h1>Management System</h1><p class="muted">Satu tempat untuk mengelola operasional kitchen.</p>
- <form id="login-form" class="form-stack"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="nama@perusahaan.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Masukkan password"></label><button class="btn btn-primary" type="submit">Masuk ke dashboard</button><button class="link-btn" type="button" id="forgot">Lupa password?</button></form>
- <p class="auth-foot">Akun dibuat oleh Admin Prana Kitchen. Pendaftaran publik tidak diaktifkan.</p></section></main><div id="toast" class="toast"></div>`;
- $('#login-form').addEventListener('submit',async e=>{
+ app.innerHTML=\`<main class="auth-shell"><section class="auth-card"><div class="brand-mark">P</div><p class="eyebrow">PRANA KITCHEN</p><h1>Management System</h1><p class="muted">Satu tempat untuk mengelola operasional kitchen.</p>
+ <div class="auth-switch"><button type="button" class="active" id="show-login">Masuk</button><button type="button" id="show-register">Buat akun</button></div>
+ <div id="auth-message" class="auth-message" aria-live="polite"></div>
+ <form id="login-form" class="form-stack"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="nama@perusahaan.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"></label><button class="btn btn-primary" type="submit">Masuk ke dashboard</button><button class="link-btn" type="button" id="forgot">Lupa password?</button></form>
+ <form id="register-form" class="form-stack" hidden><label>Nama lengkap<input name="full_name" type="text" autocomplete="name" maxlength="120" required placeholder="Nama sesuai data staff"></label><label>Email kerja<input name="email" type="email" autocomplete="email" required placeholder="nama@perusahaan.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter"></label><label>Konfirmasi password<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Ulangi password"></label><button class="btn btn-primary" type="submit">Buat akun staff</button><p class="auth-hint">Akun baru otomatis mendapat akses Cook Helper. Admin atau Manager dapat menyesuaikan role setelah akun dibuat.</p></form>
+ <p class="auth-foot">Gunakan email kerja yang valid. Jika konfirmasi email aktif, verifikasi email sebelum login.</p></section></main><div id="toast" class="toast"></div>\`;
+ const loginForm=$('#login-form'),registerForm=$('#register-form');
+ const show=(mode)=>{const registering=mode==='register';loginForm.hidden=registering;registerForm.hidden=!registering;$('#show-login').classList.toggle('active',!registering);$('#show-register').classList.toggle('active',registering);$('#auth-message').className='auth-message';$('#auth-message').textContent='';};
+ $('#show-login').addEventListener('click',()=>show('login'));$('#show-register').addEventListener('click',()=>show('register'));
+ loginForm.addEventListener('submit',async e=>{
   e.preventDefault();const f=new FormData(e.currentTarget),b=$('button[type=submit]',e.currentTarget);b.disabled=true;b.textContent='Memeriksa akun...';
-  const {error}=await supabase.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password')});
-  if(error){toast(error.message,'error');b.disabled=false;b.textContent='Masuk ke dashboard';}
+  const {error}=await supabase.auth.signInWithPassword({email:String(f.get('email')).trim().toLowerCase(),password:String(f.get('password'))});
+  if(error){const message=/invalid login credentials/i.test(error.message)?'Email atau password tidak benar.':/email not confirmed/i.test(error.message)?'Email belum diverifikasi. Periksa kotak masuk email.':error.message;authNotice(message,'error');b.disabled=false;b.textContent='Masuk ke dashboard';}
+ });
+ registerForm.addEventListener('submit',async e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get('full_name')).trim(),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')),confirmPassword=String(f.get('password_confirm'));
+  if(password!==confirmPassword)return authNotice('Konfirmasi password tidak sama.','error');
+  if(password.length<8)return authNotice('Password minimal 8 karakter.','error');
+  const b=$('button[type=submit]',e.currentTarget);b.disabled=true;b.textContent='Membuat akun...';
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
+  if(error){authNotice(error.message,'error');b.disabled=false;b.textContent='Buat akun staff';return;}
+  if(data.session){authNotice('Akun berhasil dibuat. Membuka dashboard...','success');}
+  else{authNotice('Permintaan pembuatan akun berhasil. Periksa email untuk verifikasi sebelum login. Jika email tidak masuk, periksa folder Spam.','success');show('login');}
+  b.disabled=false;b.textContent='Buat akun staff';e.currentTarget.reset();
  });
  $('#forgot').addEventListener('click',async()=>{
-  const email=$('[name=email]').value.trim();if(!email)return toast('Masukkan email terlebih dahulu.','error');
+  const email=$('[name=email]',loginForm).value.trim().toLowerCase();if(!email)return authNotice('Masukkan email terlebih dahulu.','error');
   const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
-  toast(error?error.message:'Link reset password dikirim jika email terdaftar.',error?'error':'success');
+  authNotice(error?error.message:'Jika email terdaftar, tautan untuk membuat password baru akan dikirim. Periksa kotak masuk dan Spam.',error?'error':'success');
+ });
+}
+function passwordRecovery(){
+ app.innerHTML=\`<main class="auth-shell"><section class="auth-card"><div class="brand-mark">P</div><p class="eyebrow">ACCOUNT SECURITY</p><h1>Buat password baru</h1><p class="muted">Masukkan password baru untuk akun Prana Kitchen.</p><div id="auth-message" class="auth-message" aria-live="polite"></div><form id="recovery-form" class="form-stack"><label>Password baru<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></label><label>Konfirmasi password<input name="confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi password"></label><button class="btn btn-primary" type="submit">Simpan password baru</button></form></section></main><div id="toast" class="toast"></div>\`;
+ $('#recovery-form').addEventListener('submit',async e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget),password=String(f.get('password')),confirm=String(f.get('confirm')),b=$('button[type=submit]',e.currentTarget);
+  if(password!==confirm)return authNotice('Konfirmasi password tidak sama.','error');
+  if(password.length<8)return authNotice('Password minimal 8 karakter.','error');
+  b.disabled=true;b.textContent='Memperbarui...';
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){authNotice(error.message,'error');b.disabled=false;b.textContent='Simpan password baru';return;}
+  await supabase.auth.signOut();login();authNotice('Password berhasil diperbarui. Silakan login menggunakan password baru.','success');
  });
 }
 async function loadProfile(){
@@ -233,17 +265,23 @@ function exportCsv(rows){
 }
 async function start(){
  if(!configReady||!supabase){
-  app.innerHTML=`<main class="setup-shell"><section class="setup-card"><div class="brand-mark">P</div><p class="eyebrow">PRANA KITCHEN</p><h1>Supabase belum dikonfigurasi</h1><p>Tambahkan environment variables di Vercel Project Settings → Environment Variables, lalu deploy ulang.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_PUBLISHABLE_KEY</code><p class="muted">Gunakan publishable key project Prana Kitchen Standart. Jangan gunakan secret/service_role key.</p></section></main>`;return;
+  app.innerHTML=\`<main class="setup-shell"><section class="setup-card"><div class="brand-mark">P</div><p class="eyebrow">PRANA KITCHEN</p><h1>Supabase belum dikonfigurasi</h1><p>Tambahkan environment variables di Vercel Project Settings → Environment Variables, lalu deploy ulang.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_PUBLISHABLE_KEY</code><p class="muted">Gunakan publishable key. Jangan gunakan secret/service_role key.</p></section></main>\`;return;
  }
  app.innerHTML=loading('Menghubungkan ke Prana Kitchen...');
- const {data,error}=await supabase.auth.getSession();if(error){app.textContent='Gagal memeriksa sesi: '+error.message;return;}
- state.user=data.session?.user||null;
- if(state.user){try{await loadProfile();shell();}catch(e){await supabase.auth.signOut();login();toast(e.message,'error');}}
- else login();
- supabase.auth.onAuthStateChange((_event,session)=>{
-  state.user=session?.user||null;
-  if(!state.user){state.profile=null;login();}
-  else if(!state.profile)setTimeout(async()=>{try{await loadProfile();shell();}catch(e){toast(e.message,'error');}},0);
+ let handlingSession=false;
+ const enter=async(user)=>{
+  if(handlingSession)return;handlingSession=true;state.user=user;
+  try{await loadProfile();shell();}
+  catch(e){state.profile=null;await supabase.auth.signOut();login();authNotice(e.message,'error');}
+  finally{handlingSession=false;}
+ };
+ supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){state.user=session?.user||null;state.profile=null;setTimeout(passwordRecovery,0);return;}
+  if(event==='SIGNED_OUT'){state.user=null;state.profile=null;login();return;}
+  if(event==='SIGNED_IN'&&session?.user){setTimeout(()=>enter(session.user),0);}
  });
+ const {data,error}=await supabase.auth.getSession();
+ if(error){app.innerHTML='<main class="auth-shell"><section class="auth-card"><h1>Gagal memeriksa sesi</h1><p>'+esc(error.message)+'</p><button class="btn btn-primary" onclick="location.reload()">Coba lagi</button></section></main>';return;}
+ if(data.session?.user)await enter(data.session.user);else login();
 }
 start();
